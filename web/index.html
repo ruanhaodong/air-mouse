@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="无线键鼠" />
+  <title>Phone AirMouse · 无线触控板 & 空中飞鼠</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #141a22;
+      --panel-2: #1c2430;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, "PingFang SC", sans-serif;
+      overscroll-behavior: none;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      gap: 9px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 13px;
+    }
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--err);
+    }
+    .dot.ok { background: var(--ok); }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sens {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .sens input {
+      width: 64px;
+      accent-color: var(--accent);
+    }
+    .air-btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .air-btn.on {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: rgba(34, 197, 94, 0.6);
+      color: #4ade80;
+    }
+    .pad {
+      flex: 1;
+      min-height: 150px;
+      background: radial-gradient(circle at 50% 45%, #18212d 0%, #111720 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      position: relative;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .pad.air-active {
+      border-color: rgba(74, 222, 128, 0.65);
+      background: radial-gradient(circle at 50% 45%, #132a24 0%, #0e1718 100%);
+    }
+    .pad-hint {
+      text-align: center;
+      color: rgba(148, 163, 184, 0.45);
+      font-size: 13px;
+      line-height: 1.75;
+      pointer-events: none;
+      padding: 0 16px;
+    }
+    .pad.air-active .pad-hint {
+      color: rgba(134, 239, 172, 0.85);
+    }
+    .air-subbar {
+      position: absolute;
+      bottom: 10px;
+      display: none;
+      gap: 8px;
+    }
+    .pad.air-ready .air-subbar { display: flex; }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.82);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      touch-action: manipulation;
+    }
+    .pill-btn.on {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .mouse-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .mbtn {
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .mbtn:active, .mbtn.held {
+      background: #233245;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .text-in {
+      flex: 1;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 15px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .text-in:focus { border-color: var(--accent); }
+    .send-btn {
+      width: 68px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .send-btn:active { background: rgba(56, 189, 248, 0.32); }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .kbtn {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .kbtn:active {
+      background: #2a394c;
+      border-color: var(--accent);
+    }
+    .toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      z-index: 99;
+      max-width: 88vw;
+      text-align: center;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div class="app">
+    <div class="topbar">
+      <div class="status">
+        <span id="dot" class="dot"></span>
+        <span id="st">连接中...</span>
+      </div>
+      <div class="top-right">
+        <label class="sens">
+          灵敏度
+          <input id="sens" type="range" min="0.6" max="3.0" step="0.1" value="1.6" />
+        </label>
+        <button id="airBtn" class="air-btn">空中飞鼠</button>
+      </div>
+    </div>
+
+    <div id="pad" class="pad">
+      <div id="padHint" class="pad-hint">
+        单指滑动移动光标 · 轻点左键<br/>
+        双指轻点右键 · 双指上下滚动
+      </div>
+      <div class="air-subbar">
+        <button id="lockAirBtn" class="pill-btn">常开锁定：关（按住板面移动）</button>
+      </div>
+    </div>
+
+    <div class="mouse-row">
+      <button id="btnL" class="mbtn">左键（可按住拖动）</button>
+      <button id="btnR" class="mbtn">右键</button>
+    </div>
+
+    <div class="input-row">
+      <input id="textIn" class="text-in" type="text" placeholder="输入中英文后点发送（支持手机输入法）" autocomplete="off" />
+      <button id="sendBtn" class="send-btn">发送</button>
+    </div>
+
+    <div class="keys">
+      <button class="kbtn" data-key="Escape">Esc</button>
+      <button class="kbtn" data-key="Tab">Tab</button>
+      <button class="kbtn" data-key="Up">↑</button>
+      <button class="kbtn" data-key="Backspace">退格</button>
+      <button class="kbtn" data-key="Return">回车</button>
+      <button class="kbtn" data-key="F11">F11</button>
+
+      <button class="kbtn" data-key="c" data-ctrl="1">复制</button>
+      <button class="kbtn" data-key="Left">←</button>
+      <button class="kbtn" data-key="Down">↓</button>
+      <button class="kbtn" data-key="Right">→</button>
+      <button class="kbtn" data-key="v" data-ctrl="1">粘贴</button>
+      <button class="kbtn" data-key="r" data-ctrl="1">刷新</button>
+    </div>
+  </div>
+
+  <script>
+    const dot = document.getElementById('dot');
+    const st = document.getElementById('st');
+    const sensEl = document.getElementById('sens');
+    const pad = document.getElementById('pad');
+    const padHint = document.getElementById('padHint');
+    const airBtn = document.getElementById('airBtn');
+    const lockAirBtn = document.getElementById('lockAirBtn');
+    const textIn = document.getElementById('textIn');
+    const sendBtn = document.getElementById('sendBtn');
+    const btnL = document.getElementById('btnL');
+    const btnR = document.getElementById('btnR');
+    const toastEl = document.getElementById('toast');
+
+    const savedSens = localStorage.getItem('airmouse_sens');
+    if (savedSens) sensEl.value = savedSens;
+    sensEl.addEventListener('input', () => localStorage.setItem('airmouse_sens', sensEl.value));
+
+    const params = new URLSearchParams(location.search);
+    const token = params.get('t') || '';
+
+    let toastTimer = null;
+    function showToast(msg, ms = 2600) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    let ws = null;
+    function connect() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const qs = token ? `?t=${encodeURIComponent(token)}` : '';
+      ws = new WebSocket(`${proto}//${location.host}/ws${qs}`);
+      ws.onopen = () => {
+        dot.classList.add('ok');
+        st.textContent = '已连接电脑';
+      };
+      ws.onclose = () => {
+        dot.classList.remove('ok');
+        st.textContent = '重连中...';
+        setTimeout(connect, 1000);
+      };
+      ws.onerror = () => ws.close();
+    }
+    connect();
+
+    function send(obj) {
+      if (ws && ws.readyState === 1) {
+        ws.send(JSON.stringify(obj));
+      }
+    }
+
+    // ==================== Air Mouse (Gyroscope) ====================
+    let airEnabled = false;
+    let airLocked = false;
+    let airHolding = false;
+    let gyroBound = false;
+    let airRemX = 0, airRemY = 0;
+
+    function updateAirUI() {
+      airBtn.classList.toggle('on', airEnabled);
+      airBtn.textContent = airEnabled ? '飞鼠：开' : '空中飞鼠';
+      pad.classList.toggle('air-ready', airEnabled);
+      const active = airEnabled && (airLocked || airHolding);
+      pad.classList.toggle('air-active', active);
+      lockAirBtn.classList.toggle('on', airLocked);
+      lockAirBtn.textContent = airLocked ? '常开锁定：开（转动手腕即移）' : '常开锁定：关（按住板面移动）';
+
+      if (!airEnabled) {
+        padHint.innerHTML = '单指滑动移动光标 · 轻点左键<br/>双指轻点右键 · 双指上下滚动';
+      } else if (active) {
+        padHint.innerHTML = '✈️ 空中飞鼠已激活<br/>转动手腕移动光标 · 轻点板面或按底部左键点击';
+      } else {
+        padHint.innerHTML = '✈️ 飞鼠就绪：按住此区域并转动手腕移动光标<br/>松手立刻停稳（防手抖）· 轻点即左键';
+      }
+    }
+
+    function onDeviceMotion(e) {
+      if (!airEnabled || (!airLocked && !airHolding)) return;
+      const rr = e.rotationRate;
+      if (!rr) return;
+
+      const beta = rr.beta || 0;
+      const alpha = rr.alpha || 0;
+      const gamma = rr.gamma || 0;
+
+      let vx = -(alpha * 0.65 + gamma * 0.65);
+      let vy = -beta;
+
+      const deadzone = 2.8;
+      if (Math.abs(vx) < deadzone) vx = 0;
+      if (Math.abs(vy) < deadzone) vy = 0;
+      if (vx === 0 && vy === 0) return;
+
+      const sens = (parseFloat(sensEl.value) || 1.6) * 0.16;
+      airRemX += vx * sens;
+      airRemY += vy * sens;
+      const dx = Math.trunc(airRemX);
+      const dy = Math.trunc(airRemY);
+      if (dx || dy) {
+        airRemX -= dx;
+        airRemY -= dy;
+        send({ t: 'move', dx, dy });
+      }
+    }
+
+    async function toggleAirMouse() {
+      if (airEnabled) {
+        airEnabled = false;
+        airLocked = false;
+        airHolding = false;
+        updateAirUI();
+        return;
+      }
+
+      if (!window.isSecureContext) {
+        const qs = token ? `?t=${encodeURIComponent(token)}` : '';
+        const httpsUrl = `https://${location.hostname}:3443/${qs}`;
+        showToast('iPhone 陀螺仪需要 HTTPS，正在跳转到安全地址...', 3000);
+        setTimeout(() => { location.href = httpsUrl; }, 900);
+        return;
+      }
+
+      if (typeof DeviceMotionEvent === 'undefined') {
+        showToast('当前设备浏览器不支持陀螺仪');
+        return;
+      }
+
+      try {
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+          const perm = await DeviceMotionEvent.requestPermission();
+          if (perm !== 'granted') {
+            showToast('未授予陀螺仪权限，无法开启空中飞鼠');
+            return;
+          }
+        }
+        if (!gyroBound) {
+          window.addEventListener('devicemotion', onDeviceMotion);
+          gyroBound = true;
+        }
+        airEnabled = true;
+        airRemX = 0;
+        airRemY = 0;
+        updateAirUI();
+        showToast('空中飞鼠已开启：按住触控板转动手腕即可移动');
+      } catch (err) {
+        showToast('开启陀螺仪失败：' + (err?.message || err));
+      }
+    }
+
+    airBtn.addEventListener('click', toggleAirMouse);
+    lockAirBtn.addEventListener('touchstart', (e) => e.stopPropagation());
+    lockAirBtn.addEventListener('touchend', (e) => e.stopPropagation());
+    lockAirBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      airLocked = !airLocked;
+      updateAirUI();
+    });
+
+    // ==================== Touchpad Gesture Engine ====================
+    let activeCount = 0;
+    let maxFingers = 0;
+    let startTime = 0;
+    let totalMove = 0;
+    let lastX = 0, lastY = 0;
+    let scrollAcc = 0;
+    let remX = 0, remY = 0;
+
+    pad.addEventListener('touchstart', (e) => {
+      if (e.target === lockAirBtn) return;
+      e.preventDefault();
+      activeCount = e.touches.length;
+      if (activeCount > maxFingers) maxFingers = activeCount;
+      if (activeCount === 1) {
+        startTime = Date.now();
+        totalMove = 0;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        remX = 0; remY = 0;
+        if (airEnabled) {
+          airHolding = true;
+          airRemX = 0; airRemY = 0;
+          updateAirUI();
+        }
+      } else if (activeCount === 2) {
+        lastY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        scrollAcc = 0;
+        if (airEnabled) {
+          airHolding = false;
+          updateAirUI();
+        }
+      }
+    }, { passive: false });
+
+    pad.addEventListener('touchmove', (e) => {
+      if (e.target === lockAirBtn) return;
+      e.preventDefault();
+      const sens = parseFloat(sensEl.value) || 1.6;
+      if (e.touches.length === 1 && maxFingers === 1) {
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        const rawDx = x - lastX;
+        const rawDy = y - lastY;
+        lastX = x; lastY = y;
+        totalMove += Math.hypot(rawDx, rawDy);
+
+        if (airEnabled) return;
+
+        const speed = Math.hypot(rawDx, rawDy);
+        const boost = speed > 12 ? 1.35 : 1.0;
+        remX += rawDx * sens * boost;
+        remY += rawDy * sens * boost;
+        const dx = Math.trunc(remX);
+        const dy = Math.trunc(remY);
+        if (dx || dy) {
+          remX -= dx;
+          remY -= dy;
+          send({ t: 'move', dx, dy });
+        }
+      } else if (e.touches.length === 2) {
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        const dy = midY - lastY;
+        lastY = midY;
+        totalMove += Math.abs(dy);
+        scrollAcc += dy;
+        const step = 18;
+        if (Math.abs(scrollAcc) >= step) {
+          const ticks = Math.trunc(scrollAcc / step);
+          scrollAcc -= ticks * step;
+          send({ t: 'scroll', dy: ticks });
+        }
+      }
+    }, { passive: false });
+
+    pad.addEventListener('touchend', (e) => {
+      if (e.target === lockAirBtn) return;
+      e.preventDefault();
+      if (e.touches.length === 0) {
+        const dt = Date.now() - startTime;
+        if (airHolding) {
+          airHolding = false;
+          updateAirUI();
+        }
+        if (dt < 240 && totalMove < 12) {
+          if (maxFingers === 1) send({ t: 'click', b: 1 });
+          else if (maxFingers === 2) send({ t: 'click', b: 3 });
+        }
+        maxFingers = 0;
+        activeCount = 0;
+      }
+    }, { passive: false });
+
+    function bindMouseBtn(el, btnNum) {
+      el.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        el.classList.add('held');
+        send({ t: 'btn', b: btnNum, d: 1 });
+      }, { passive: false });
+      const release = (e) => {
+        e.preventDefault();
+        el.classList.remove('held');
+        send({ t: 'btn', b: btnNum, d: 0 });
+      };
+      el.addEventListener('touchend', release, { passive: false });
+      el.addEventListener('touchcancel', release, { passive: false });
+      el.addEventListener('click', () => send({ t: 'click', b: btnNum }));
+    }
+    bindMouseBtn(btnL, 1);
+    bindMouseBtn(btnR, 3);
+
+    function flushText() {
+      const val = textIn.value;
+      if (!val) return;
+      send({ t: 'text', s: val });
+      textIn.value = '';
+    }
+    sendBtn.addEventListener('click', flushText);
+    textIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (textIn.value) flushText();
+        else send({ t: 'key', k: 'Return' });
+      }
+    });
+
+    document.querySelectorAll('.kbtn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        send({
+          t: 'key',
+          k: btn.dataset.key,
+          ctrl: btn.dataset.ctrl === '1',
+        });
+      });
+    });
+  </script>
+</body>
+</html>

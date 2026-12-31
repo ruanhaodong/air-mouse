@@ -1,0 +1,13 @@
+# Build artifacts (upload to GitHub Releases instead of committing binaries)
+dist/
+*.exe
+phone-airmouse
+phone-airmouse-*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+.idea/
+.vscode/

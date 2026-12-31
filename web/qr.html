@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phone AirMouse · 手机扫码连接</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #141a22;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: 420px;
+      max-width: 92vw;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    h1 { font-size: 20px; font-weight: 700; margin-bottom: 5px; }
+    .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .mode-row {
+      display: inline-flex;
+      background: #0e131a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .m-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .m-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+    }
+    .qr-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      min-width: 236px;
+      min-height: 236px;
+    }
+    .qr-wrap svg { width: 216px; height: 216px; display: block; }
+    .url-box {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+    .ifaces {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .if-btn {
+      border: 1px solid var(--border);
+      background: #1c2430;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .if-btn.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.18);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .tip {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Phone AirMouse 无线键鼠</h1>
+    <div id="sub" class="sub">同一 Wi-Fi 下扫码即用（已启用一次性安全配对码）</div>
+
+    <div class="mode-row">
+      <button id="modeHttps" class="m-btn active">HTTPS（支持空中飞鼠）</button>
+      <button id="modeHttp" class="m-btn">HTTP（免证书提示）</button>
+    </div>
+
+    <div id="qrWrap" class="qr-wrap">加载中...</div>
+    <div id="urlBox" class="url-box">检测局域网 IP 中...</div>
+    <div id="ifaces" class="ifaces"></div>
+    <div><button id="refreshBtn" class="btn">刷新网卡 / IP</button></div>
+    <div id="tip" class="tip"></div>
+  </div>
+
+  <script src="/qrcode.js"></script>
+  <script>
+    const subEl = document.getElementById('sub');
+    const qrWrap = document.getElementById('qrWrap');
+    const urlBox = document.getElementById('urlBox');
+    const ifacesEl = document.getElementById('ifaces');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const modeHttps = document.getElementById('modeHttps');
+    const modeHttp = document.getElementById('modeHttp');
+    const tipEl = document.getElementById('tip');
+
+    let useHttps = true;
+    let items = [];
+    let selectedIdx = 0;
+
+    function renderCurrent() {
+      if (!items.length) {
+        urlBox.textContent = '未检测到物理局域网 IP（请检查 Wi-Fi 或网线）';
+        qrWrap.textContent = '无网络';
+        return;
+      }
+      const item = items[selectedIdx] || items[0];
+      const url = useHttps ? item.httpsUrl : item.httpUrl;
+      urlBox.textContent = url;
+      const qr = qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+      qrWrap.innerHTML = qr.createSvgTag({ scalable: true, margin: 0 });
+      modeHttps.classList.toggle('active', useHttps);
+      modeHttp.classList.toggle('active', !useHttps);
+      tipEl.textContent = useHttps
+        ? '首次打开 HTTPS 若提示“非私人连接”，点「显示详细信息 → 访问此网站」即可开启陀螺仪空中飞鼠'
+        : 'HTTP 极速直连（仅触控板与键盘；如需空中飞鼠请切换到 HTTPS）';
+    }
+
+    async function loadInfo() {
+      try {
+        const res = await fetch('/api/info', { cache: 'no-store' });
+        const data = await res.json();
+        subEl.textContent = `${data.hostname} · ${data.driver}`;
+        items = data.urls || [];
+        selectedIdx = 0;
+        ifacesEl.innerHTML = '';
+        if (items.length > 1) {
+          items.forEach((item, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'if-btn' + (idx === 0 ? ' active' : '');
+            btn.textContent = `${item.iface}: ${item.ip}`;
+            btn.onclick = () => {
+              selectedIdx = idx;
+              ifacesEl.querySelectorAll('.if-btn').forEach((b) => b.classList.remove('active'));
+              btn.classList.add('active');
+              renderCurrent();
+            };
+            ifacesEl.appendChild(btn);
+          });
+        }
+        renderCurrent();
+      } catch (e) {
+        urlBox.textContent = '读取网络信息失败';
+      }
+    }
+
+    modeHttps.onclick = () => { useHttps = true; renderCurrent(); };
+    modeHttp.onclick = () => { useHttps = false; renderCurrent(); };
+    refreshBtn.onclick = loadInfo;
+    loadInfo();
+  </script>
+</body>
+</html>
