@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="无线键鼠" />
-  <title>Phone AirMouse · 无线触控板 & 空中飞鼠</title>
+  <title>Phone AirMouse · 无线触控板 / 空中飞鼠 / 拍图秒传</title>
   <style>
     :root {
       --bg: #0b0f14;
@@ -51,7 +51,7 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 7px 11px;
+      padding: 6px 10px;
       font-size: 13px;
     }
     .status {
@@ -68,29 +68,58 @@
       background: var(--err);
     }
     .dot.ok { background: var(--ok); }
-    .top-right {
+    .tabs {
+      display: inline-flex;
+      background: #0d1219;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      touch-action: manipulation;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+    }
+
+    .view { display: none; flex: 1; min-height: 0; flex-direction: column; gap: 9px; }
+    .view.active { display: flex; }
+
+    /* Mouse & Air Mouse toolbar */
+    .subbar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 6px 10px;
     }
     .sens {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       color: var(--muted);
       font-size: 12px;
     }
-    .sens input {
-      width: 64px;
-      accent-color: var(--accent);
-    }
+    .sens input { width: 82px; accent-color: var(--accent); }
     .air-btn {
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 8px;
       white-space: nowrap;
       touch-action: manipulation;
@@ -100,9 +129,10 @@
       border-color: rgba(34, 197, 94, 0.6);
       color: #4ade80;
     }
+
     .pad {
       flex: 1;
-      min-height: 150px;
+      min-height: 140px;
       background: radial-gradient(circle at 50% 45%, #18212d 0%, #111720 100%);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -127,9 +157,7 @@
       pointer-events: none;
       padding: 0 16px;
     }
-    .pad.air-active .pad-hint {
-      color: rgba(134, 239, 172, 0.85);
-    }
+    .pad.air-active .pad-hint { color: rgba(134, 239, 172, 0.85); }
     .air-subbar {
       position: absolute;
       bottom: 10px;
@@ -146,17 +174,14 @@
       border-radius: 999px;
       touch-action: manipulation;
     }
-    .pill-btn.on {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .pill-btn.on { border-color: var(--accent); color: var(--accent); }
     .mouse-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
     .mbtn {
-      height: 46px;
+      height: 44px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--panel);
@@ -170,13 +195,10 @@
       border-color: var(--accent);
       color: var(--accent);
     }
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
+    .input-row { display: flex; gap: 8px; }
     .text-in {
       flex: 1;
-      height: 42px;
+      height: 40px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--panel);
@@ -189,8 +211,8 @@
     }
     .text-in:focus { border-color: var(--accent); }
     .send-btn {
-      width: 68px;
-      height: 42px;
+      width: 66px;
+      height: 40px;
       border-radius: 10px;
       border: 1px solid rgba(56, 189, 248, 0.4);
       background: rgba(56, 189, 248, 0.16);
@@ -206,7 +228,7 @@
       gap: 6px;
     }
     .kbtn {
-      height: 38px;
+      height: 36px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--panel-2);
@@ -215,16 +237,157 @@
       font-weight: 600;
       touch-action: manipulation;
     }
-    .kbtn:active {
-      background: #2a394c;
-      border-color: var(--accent);
+    .kbtn:active { background: #2a394c; border-color: var(--accent); }
+
+    /* Transfer & Clipboard View */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 6px;
     }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .box-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .box-sub { font-size: 12px; color: var(--muted); }
+    .drop-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .act-btn {
+      height: 50px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+    .act-btn.sec {
+      border-color: var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+    .act-btn:active { opacity: 0.78; }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .chk-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .prog-wrap {
+      display: none;
+      height: 7px;
+      border-radius: 999px;
+      background: #0d1219;
+      overflow: hidden;
+    }
+    .prog-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.1s;
+    }
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f151d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .file-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .file-open {
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+    .clip-area {
+      width: 100%;
+      min-height: 96px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d1219;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      font-family: inherit;
+    }
+    .clip-area:focus { border-color: var(--accent); }
+    .clip-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .cbtn {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .cbtn.pri {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+    .cbtn:active { opacity: 0.78; }
+
     .toast {
       position: fixed;
       top: 62px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border);
       color: var(--text);
       font-size: 12.5px;
@@ -246,49 +409,94 @@
         <span id="dot" class="dot"></span>
         <span id="st">连接中...</span>
       </div>
-      <div class="top-right">
+      <div class="tabs">
+        <button id="tabMouse" class="tab-btn active">键鼠飞鼠</button>
+        <button id="tabShare" class="tab-btn">传图 &amp; 剪贴板</button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: TOUCHPAD + AIR MOUSE + KEYBOARD -->
+    <div id="viewMouse" class="view active">
+      <div class="subbar">
         <label class="sens">
           灵敏度
           <input id="sens" type="range" min="0.6" max="3.0" step="0.1" value="1.6" />
         </label>
         <button id="airBtn" class="air-btn">空中飞鼠</button>
       </div>
-    </div>
 
-    <div id="pad" class="pad">
-      <div id="padHint" class="pad-hint">
-        单指滑动移动光标 · 轻点左键<br/>
-        双指轻点右键 · 双指上下滚动
+      <div id="pad" class="pad">
+        <div id="padHint" class="pad-hint">
+          单指滑动移动光标 · 轻点左键<br/>
+          双指轻点右键 · 双指上下滚动
+        </div>
+        <div class="air-subbar">
+          <button id="lockAirBtn" class="pill-btn">常开锁定：关（按住板面移动）</button>
+        </div>
       </div>
-      <div class="air-subbar">
-        <button id="lockAirBtn" class="pill-btn">常开锁定：关（按住板面移动）</button>
+
+      <div class="mouse-row">
+        <button id="btnL" class="mbtn">左键（可按住拖动）</button>
+        <button id="btnR" class="mbtn">右键</button>
+      </div>
+
+      <div class="input-row">
+        <input id="textIn" class="text-in" type="text" placeholder="输入中英文后点发送（支持手机输入法）" autocomplete="off" />
+        <button id="sendBtn" class="send-btn">发送</button>
+      </div>
+
+      <div class="keys">
+        <button class="kbtn" data-key="Escape">Esc</button>
+        <button class="kbtn" data-key="Tab">Tab</button>
+        <button class="kbtn" data-key="Up">↑</button>
+        <button class="kbtn" data-key="Backspace">退格</button>
+        <button class="kbtn" data-key="Return">回车</button>
+        <button class="kbtn" data-key="F11">F11</button>
+
+        <button class="kbtn" data-key="c" data-ctrl="1">复制</button>
+        <button class="kbtn" data-key="Left">←</button>
+        <button class="kbtn" data-key="Down">↓</button>
+        <button class="kbtn" data-key="Right">→</button>
+        <button class="kbtn" data-key="v" data-ctrl="1">粘贴</button>
+        <button class="kbtn" data-key="r" data-ctrl="1">刷新</button>
       </div>
     </div>
 
-    <div class="mouse-row">
-      <button id="btnL" class="mbtn">左键（可按住拖动）</button>
-      <button id="btnR" class="mbtn">右键</button>
-    </div>
+    <!-- VIEW 2: PHOTO DROP & TWO-WAY CLIPBOARD -->
+    <div id="viewShare" class="view">
+      <div class="scroll-area">
+        <div class="box">
+          <div class="box-hd">
+            <span>📸 拍图 / 传文件秒到电脑</span>
+            <span id="inboxHint" class="box-sub">桌面/AirMouse-Inbox</span>
+          </div>
+          <div class="drop-btns">
+            <button id="camBtn" class="act-btn">📷 拍照直传</button>
+            <button id="pickBtn" class="act-btn sec">🖼️ 相册 / 文件</button>
+          </div>
+          <input id="camInput" type="file" accept="image/*" capture="environment" style="display:none" />
+          <input id="pickInput" type="file" multiple style="display:none" />
+          <label class="chk-row">
+            <input id="autoOpenChk" type="checkbox" checked />
+            <span>传完自动在电脑屏幕上打开图片/文件</span>
+          </label>
+          <div id="progWrap" class="prog-wrap"><div id="progBar" class="prog-bar"></div></div>
+          <div id="fileList" class="file-list"></div>
+        </div>
 
-    <div class="input-row">
-      <input id="textIn" class="text-in" type="text" placeholder="输入中英文后点发送（支持手机输入法）" autocomplete="off" />
-      <button id="sendBtn" class="send-btn">发送</button>
-    </div>
-
-    <div class="keys">
-      <button class="kbtn" data-key="Escape">Esc</button>
-      <button class="kbtn" data-key="Tab">Tab</button>
-      <button class="kbtn" data-key="Up">↑</button>
-      <button class="kbtn" data-key="Backspace">退格</button>
-      <button class="kbtn" data-key="Return">回车</button>
-      <button class="kbtn" data-key="F11">F11</button>
-
-      <button class="kbtn" data-key="c" data-ctrl="1">复制</button>
-      <button class="kbtn" data-key="Left">←</button>
-      <button class="kbtn" data-key="Down">↓</button>
-      <button class="kbtn" data-key="Right">→</button>
-      <button class="kbtn" data-key="v" data-ctrl="1">粘贴</button>
-      <button class="kbtn" data-key="r" data-ctrl="1">刷新</button>
+        <div class="box">
+          <div class="box-hd">
+            <span>📋 手机 ⇄ 电脑 双向剪贴板</span>
+            <span class="box-sub">支持中英文与长文本</span>
+          </div>
+          <textarea id="clipText" class="clip-area" placeholder="点击下方「读取电脑」，或在此粘贴手机文字后同步到电脑..."></textarea>
+          <div class="clip-btns">
+            <button id="pullClipBtn" class="cbtn">读取电脑</button>
+            <button id="pushClipBtn" class="cbtn">同步到电脑</button>
+            <button id="pushPasteBtn" class="cbtn pri">同步并粘贴</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -306,12 +514,18 @@
     const btnR = document.getElementById('btnR');
     const toastEl = document.getElementById('toast');
 
+    const tabMouse = document.getElementById('tabMouse');
+    const tabShare = document.getElementById('tabShare');
+    const viewMouse = document.getElementById('viewMouse');
+    const viewShare = document.getElementById('viewShare');
+
     const savedSens = localStorage.getItem('airmouse_sens');
     if (savedSens) sensEl.value = savedSens;
     sensEl.addEventListener('input', () => localStorage.setItem('airmouse_sens', sensEl.value));
 
     const params = new URLSearchParams(location.search);
     const token = params.get('t') || '';
+    const tokenQS = token ? `?t=${encodeURIComponent(token)}` : '';
 
     let toastTimer = null;
     function showToast(msg, ms = 2600) {
@@ -321,11 +535,21 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
     }
 
+    function switchTab(which) {
+      const isMouse = which === 'mouse';
+      tabMouse.classList.toggle('active', isMouse);
+      tabShare.classList.toggle('active', !isMouse);
+      viewMouse.classList.toggle('active', isMouse);
+      viewShare.classList.toggle('active', !isMouse);
+      if (!isMouse) refreshFileList();
+    }
+    tabMouse.onclick = () => switchTab('mouse');
+    tabShare.onclick = () => switchTab('share');
+
     let ws = null;
     function connect() {
       const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const qs = token ? `?t=${encodeURIComponent(token)}` : '';
-      ws = new WebSocket(`${proto}//${location.host}/ws${qs}`);
+      ws = new WebSocket(`${proto}//${location.host}/ws${tokenQS}`);
       ws.onopen = () => {
         dot.classList.add('ok');
         st.textContent = '已连接电脑';
@@ -409,8 +633,7 @@
       }
 
       if (!window.isSecureContext) {
-        const qs = token ? `?t=${encodeURIComponent(token)}` : '';
-        const httpsUrl = `https://${location.hostname}:3443/${qs}`;
+        const httpsUrl = `https://${location.hostname}:3443/${tokenQS}`;
         showToast('iPhone 陀螺仪需要 HTTPS，正在跳转到安全地址...', 3000);
         setTimeout(() => { location.href = httpsUrl; }, 900);
         return;
@@ -453,13 +676,8 @@
     });
 
     // ==================== Touchpad Gesture Engine ====================
-    let activeCount = 0;
-    let maxFingers = 0;
-    let startTime = 0;
-    let totalMove = 0;
-    let lastX = 0, lastY = 0;
-    let scrollAcc = 0;
-    let remX = 0, remY = 0;
+    let activeCount = 0, maxFingers = 0, startTime = 0, totalMove = 0;
+    let lastX = 0, lastY = 0, scrollAcc = 0, remX = 0, remY = 0;
 
     pad.addEventListener('touchstart', (e) => {
       if (e.target === lockAirBtn) return;
@@ -498,7 +716,6 @@
         const rawDy = y - lastY;
         lastX = x; lastY = y;
         totalMove += Math.hypot(rawDx, rawDy);
-
         if (airEnabled) return;
 
         const speed = Math.hypot(rawDx, rawDy);
@@ -580,13 +797,122 @@
 
     document.querySelectorAll('.kbtn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        send({
-          t: 'key',
-          k: btn.dataset.key,
-          ctrl: btn.dataset.ctrl === '1',
-        });
+        send({ t: 'key', k: btn.dataset.key, ctrl: btn.dataset.ctrl === '1' });
       });
     });
+
+    // ==================== Photo / File Drop ====================
+    const camBtn = document.getElementById('camBtn');
+    const pickBtn = document.getElementById('pickBtn');
+    const camInput = document.getElementById('camInput');
+    const pickInput = document.getElementById('pickInput');
+    const autoOpenChk = document.getElementById('autoOpenChk');
+    const progWrap = document.getElementById('progWrap');
+    const progBar = document.getElementById('progBar');
+    const fileList = document.getElementById('fileList');
+    const inboxHint = document.getElementById('inboxHint');
+
+    camBtn.onclick = () => camInput.click();
+    pickBtn.onclick = () => pickInput.click();
+
+    function uploadFiles(files) {
+      if (!files || !files.length) return;
+      const fd = new FormData();
+      for (const f of files) fd.append('file', f, f.name);
+      if (autoOpenChk.checked) fd.append('open', '1');
+
+      progWrap.style.display = 'block';
+      progBar.style.width = '8%';
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `/api/upload${tokenQS}`);
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          progBar.style.width = Math.round((ev.loaded / ev.total) * 100) + '%';
+        }
+      };
+      xhr.onload = () => {
+        progBar.style.width = '100%';
+        setTimeout(() => { progWrap.style.display = 'none'; progBar.style.width = '0%'; }, 600);
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const data = JSON.parse(xhr.responseText || '{}');
+          showToast(`已传到电脑（${(data.files || []).length} 个文件）`);
+          refreshFileList();
+        } else {
+          showToast('上传失败：' + xhr.responseText);
+        }
+      };
+      xhr.onerror = () => {
+        progWrap.style.display = 'none';
+        showToast('上传失败，请检查网络连接');
+      };
+      xhr.send(fd);
+    }
+
+    camInput.onchange = () => { uploadFiles(camInput.files); camInput.value = ''; };
+    pickInput.onchange = () => { uploadFiles(pickInput.files); pickInput.value = ''; };
+
+    async function refreshFileList() {
+      try {
+        const res = await fetch(`/api/files${tokenQS}`);
+        const data = await res.json();
+        if (data.inboxDir) inboxHint.textContent = data.inboxDir.split(/[\\/]/).slice(-2).join('/');
+        fileList.innerHTML = '';
+        (data.files || []).slice(0, 8).forEach((f) => {
+          const row = document.createElement('div');
+          row.className = 'file-item';
+          row.innerHTML = `<span class="file-name">${f.name}</span><button class="file-open">电脑打开</button>`;
+          row.querySelector('.file-open').onclick = async () => {
+            await fetch(`/api/open-file${tokenQS}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: f.name }),
+            });
+            showToast('已在电脑上打开 ' + f.name);
+          };
+          fileList.appendChild(row);
+        });
+      } catch {}
+    }
+
+    // ==================== Two-Way Clipboard ====================
+    const clipText = document.getElementById('clipText');
+    document.getElementById('pullClipBtn').onclick = async () => {
+      try {
+        const res = await fetch(`/api/clipboard${tokenQS}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '读取失败');
+        clipText.value = data.text || '';
+        if (navigator.clipboard && data.text) {
+          navigator.clipboard.writeText(data.text).catch(() => {});
+        }
+        showToast(data.text ? '已拉取电脑剪贴板' : '电脑剪贴板为空');
+      } catch (e) {
+        showToast('读取失败：' + e.message);
+      }
+    };
+
+    async function pushClip(andPaste) {
+      const val = clipText.value;
+      if (!val) {
+        showToast('请先输入或粘贴文字');
+        return;
+      }
+      try {
+        const res = await fetch(`/api/clipboard${tokenQS}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: val, paste: andPaste }),
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '同步失败');
+        showToast(andPaste ? '已同步到电脑并触发粘贴' : '已写入电脑剪贴板');
+      } catch (e) {
+        showToast('同步失败：' + e.message);
+      }
+    }
+    document.getElementById('pushClipBtn').onclick = () => pushClip(false);
+    document.getElementById('pushPasteBtn').onclick = () => pushClip(true);
   </script>
 </body>
 </html>

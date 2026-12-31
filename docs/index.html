@@ -469,9 +469,9 @@
             <p data-i18n="f3d">Use your phone's native keyboard to type English, Chinese, or symbols directly into Windows, macOS, or Linux, plus quick shortcut keys.</p>
           </div>
           <div class="card">
-            <div class="card-ico">📱</div>
-            <h3 data-i18n="f4t">Zero Mobile App Required</h3>
-            <p data-i18n="f4d">Scan the offline QR code directly in iOS Safari or Android Chrome. Add to Home Screen for a fullscreen PWA experience.</p>
+            <div class="card-ico">📸</div>
+            <h3 data-i18n="f4t">Instant Photo Drop &amp; Clipboard</h3>
+            <p data-i18n="f4d">Snap photos or pick files straight to Desktop/AirMouse-Inbox, and sync text bidirectionally with your PC clipboard — no AirDrop or chat apps needed.</p>
           </div>
           <div class="card">
             <div class="card-ico">🖥️</div>
@@ -637,7 +637,7 @@
         f1t: 'Gyroscope Air Mouse', f1d: 'Wave your iPhone or Android phone like a laser presenter. Hold-to-move design eliminates hand tremor, plus optional Lock-On mode.',
         f2t: 'Laptop-Grade Touchpad', f2d: 'Single-finger glide with acceleration, tap left-click, two-finger right-click, two-finger scroll, and physical hold-to-drag buttons.',
         f3t: 'Native Unicode / CJK Keyboard', f3d: "Use your phone's native keyboard to type English, Chinese, or symbols directly into Windows, macOS, or Linux, plus quick shortcut keys.",
-        f4t: 'Zero Mobile App Required', f4d: 'Scan the offline QR code directly in iOS Safari or Android Chrome. Add to Home Screen for a fullscreen PWA experience.',
+        f4t: 'Instant Photo Drop & Clipboard', f4d: 'Snap photos or pick files straight to Desktop/AirMouse-Inbox, and sync text bidirectionally with your PC clipboard — no AirDrop or chat apps needed.',
         f5t: 'Windows 7 to macOS & Linux', f5d: 'Compiled with Go 1.20 pure stdlib so it runs natively on legacy Windows 7/8/10/11 (64/32-bit), Apple Silicon/Intel Macs, and Linux ARM64/x64.',
         f6t: 'LAN-Only & Token Protected', f6d: '100% local network with zero cloud servers. Auto-filters VPN/Docker adapters, generates in-memory HTTPS cert, and secures sessions with a one-time token.',
         demoTitle: 'Interactive Preview & Video Demo',
@@ -668,7 +668,7 @@
         f1t: '陀螺仪空中飞鼠', f1d: '握持手机像激光笔一样转动手腕移动光标；默认“按住移动、松手即停”防手抖设计，支持常开锁定。',
         f2t: '笔记本级多指触控板', f2d: '单指平滑滑动（带加速曲线）、轻点左键、双指轻点右键、双指上下滚轮，以及按住左键拖拽窗口。',
         f3t: '原生中英文无线键盘', f3d: '直接调用手机自带输入法发送中文、英文与符号，附带 Esc、Tab、方向键、F11、复制/粘贴、刷新快捷键。',
-        f4t: '手机零安装，扫码即用', f4d: '离线二维码秒扫即连，支持 iPhone Safari 与安卓浏览器，添加到主屏幕即可全屏如原生 App 般使用。',
+        f4t: '拍图秒传 & 双向剪贴板', f4d: '手机拍照/选图一键直传电脑桌面 AirMouse-Inbox，支持手机与 Win/Mac/Linux 双向剪贴板秒同步，告别微信文件传输助手。',
         f5t: '覆盖 Win7 到 Mac 与 Linux', f5d: '基于 Go 1.20 零依赖编译，原生支持老旧 Windows 7/8/10/11（64/32位）、MacBook（M芯片/Intel）及树莓派 ARM64。',
         f6t: '纯局域网 & 一次性配对码', f6d: '数据完全不经过云端；自动过滤 Docker/VPN 虚拟网卡，内存生成自签名 HTTPS 证书，随机配对码防误连。',
         demoTitle: '在线交互演示 & 视频展示',
@@ -723,7 +723,7 @@
     ];
 
     let releaseAssets = {};
-    let releaseTag = 'v0.1.0';
+    let releaseTag = 'v0.2.0';
 
     function formatSize(bytes) {
       if (!bytes) return '~5 MB';

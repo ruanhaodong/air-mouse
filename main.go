@@ -157,6 +157,7 @@ func openBrowser(url string) {
 func main() {
 	httpPort := flag.Int("port", 3001, "HTTP listen port")
 	httpsPort := flag.Int("https-port", 3443, "HTTPS listen port (for iOS Air Mouse gyroscope)")
+	inboxDir := flag.String("inbox", "", "Directory to save uploaded photos/files (default: Desktop/AirMouse-Inbox)")
 	noOpen := flag.Bool("no-open", false, "Do not auto-open QR page in local browser")
 	noToken := flag.Bool("no-token", false, "Disable pairing token check")
 	flag.Parse()
@@ -165,6 +166,8 @@ func main() {
 	if !*noToken {
 		token = generateToken()
 	}
+
+	tm := newTransferManager(*inboxDir)
 
 	driver, err := newInputDriver()
 	if err != nil {
@@ -229,8 +232,47 @@ func main() {
 		_, _ = w.Write(data)
 	})
 
+	checkToken := func(r *http.Request) bool {
+		if token == "" {
+			return true
+		}
+		return r.URL.Query().Get("t") == token || r.Header.Get("X-AirMouse-Token") == token
+	}
+
+	mux.HandleFunc("/api/clipboard", func(w http.ResponseWriter, r *http.Request) {
+		if !checkToken(r) {
+			http.Error(w, "invalid pairing token", http.StatusForbidden)
+			return
+		}
+		handleClipboard(driver)(w, r)
+	})
+
+	mux.HandleFunc("/api/upload", func(w http.ResponseWriter, r *http.Request) {
+		if !checkToken(r) {
+			http.Error(w, "invalid pairing token", http.StatusForbidden)
+			return
+		}
+		tm.handleUpload(w, r)
+	})
+
+	mux.HandleFunc("/api/files", func(w http.ResponseWriter, r *http.Request) {
+		if !checkToken(r) {
+			http.Error(w, "invalid pairing token", http.StatusForbidden)
+			return
+		}
+		tm.handleListFiles(w, r)
+	})
+
+	mux.HandleFunc("/api/open-file", func(w http.ResponseWriter, r *http.Request) {
+		if !checkToken(r) {
+			http.Error(w, "invalid pairing token", http.StatusForbidden)
+			return
+		}
+		tm.handleOpenFile(w, r)
+	})
+
 	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) {
-		if token != "" && r.URL.Query().Get("t") != token {
+		if !checkToken(r) {
 			http.Error(w, "invalid pairing token", http.StatusForbidden)
 			return
 		}
@@ -285,6 +327,7 @@ func main() {
 	}
 	qrURL := fmt.Sprintf("http://127.0.0.1:%d/qr", *httpPort)
 	log.Printf(" 本机二维码页面: %s", qrURL)
+	log.Printf(" 接收文件保存目录: %s", tm.inboxDir)
 	log.Printf("==================================================")
 
 	if !*noOpen {

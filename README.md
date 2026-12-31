@@ -21,6 +21,8 @@ English | [简体中文](./README_ZH.md) | [Homepage](https://ruanhaodong.github
 1. **Gyroscope Air Mouse (Spatial Pointer)** — Wave your iPhone or Android phone in the air like a presentation laser pointer; hold-to-move design prevents hand tremor.
 2. **Multi-Touch Wireless Trackpad** — Single-finger cursor glide with velocity curve, tap-to-click, two-finger right-click, two-finger scroll, and hold-to-drag.
 3. **Wireless Unicode / CJK Keyboard** — Type English, Chinese, Japanese, or symbols using your phone's native keyboard, plus quick shortcut keys (`Esc`, `Tab`, `Arrows`, `F11`, `Copy/Paste`, `Refresh`).
+4. **Instant Photo/File Drop (v0.2.0)** — Snap a photo or pick files on your phone and send them straight to `Desktop/AirMouse-Inbox/` over LAN (with optional one-tap auto-open on PC).
+5. **Two-Way Clipboard Sync (v0.2.0)** — Pull your PC clipboard to your phone or push phone text/links/code to your PC clipboard (with optional auto-paste).
 
 **No mobile app to install. No Go / Node.js / Python / OpenSSL required on Windows or macOS.**
 
@@ -103,6 +105,7 @@ Windows UIPI blocks non-elevated processes from injecting input into elevated wi
 | :--- | :--- | :--- |
 | `-port` | `3001` | HTTP server & local QR page port |
 | `-https-port` | `3443` | HTTPS server port (required for iOS gyroscope) |
+| `-inbox` | `Desktop/AirMouse-Inbox` | Folder where uploaded phone photos/files are saved |
 | `-no-open` | `false` | Do not auto-open the QR page in local browser |
 | `-no-token` | `false` | Disable one-time URL pairing token check |
 
