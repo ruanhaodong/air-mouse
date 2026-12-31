@@ -1,78 +1,85 @@
-# Phone AirMouse · 手机无线触控板 / 空中飞鼠 / 无线键盘
+# Phone AirMouse · 手机简易空中飞鼠 / 无线触控板 / 无线键盘
 
-**无需安装任何手机 App，单文件双击运行，扫码即可将 iPhone / Android 手机变成 Windows 7–11、macOS、Linux 电脑的无线触控板、陀螺仪空中飞鼠与中英文键盘。**
+> **手机不用装任何 App，电脑单文件双击运行，扫码即把 iPhone / 安卓手机变成 Windows 7–11、macOS、Linux 的陀螺仪空中飞鼠、无线触控板与中英文键盘。**
 
-[English](./README.md) | 简体中文
+[English](./README.md) | 简体中文 | [下载最新版](https://github.com/ruanhaodong/air-mouse/releases/latest) | [AI 项目摘要 (`llms.txt`)](./llms.txt)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.20+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
-[![Platform](https://img.shields.io/badge/Platform-Windows%207%E2%80%9311%20%7C%20macOS%20%7C%20Linux-22c55e.svg)](#支持平台)
+[![Platform](https://img.shields.io/badge/Platform-Windows%207%E2%80%9311%20%7C%20macOS%20%7C%20Linux-22c55e.svg)](#支持平台与下载)
 
 ---
 
-## 核心特性
+## 为什么做这个工具？
 
-- **手机零安装**：直接在 iPhone Safari / 安卓浏览器打开即用，支持「添加到主屏幕」全屏运行。
-- **电脑单文件绿色版（~5 MB）**：网页、离线二维码库、自签名 HTTPS 证书全部打包进一个可执行文件；Windows / macOS 目标电脑无需安装 Go、Node.js、Python 或 OpenSSL。
-- **陀螺仪空中飞鼠（Air Mouse）**：握持手机像激光笔一样转动手腕即可控制光标，默认“按住移动、松手即停”防手抖设计，也支持常开锁定。
-- **笔记本级无线触控板**：单指平滑移动（带速度曲线）、轻点左键、双指轻点右键、双指上下滚轮、按住左键拖拽窗口。
-- **原生中英文无线键盘**：直接调用手机自带输入法发送中文、英文与符号，附带常用快捷键（`Esc`、`Tab`、方向键、`F11`、复制/粘贴、刷新）。
-- **全面兼容老系统与新设备**：支持 **Windows 7 / 8 / 10 / 11（64位 & 32位）**、**MacBook Air / Pro（Apple Silicon & Intel）** 以及 **Linux（Ubuntu / Debian / 树莓派 / ARM64 开发板）**。
-- **智能防坑与安全配对**：自动过滤 Docker / VPN / 虚拟机网卡并选中物理局域网 IP；每次启动生成随机 8 位安全配对码（Token）附在二维码中，防止局域网他人误连。
+遇到电脑临时没带鼠标键盘、老旧 Windows 7 机器、树莓派 / Linux 主机、客厅投影仪/HTPC、会议 PPT 演示需要一只简易空中飞鼠时，不想在手机上装各种广告 App，也不想在电脑上配复杂运行环境。
+
+**Phone AirMouse** 只有一个 **~5 MB 的绿色单文件**：双击启动、手机相机扫码、同一 Wi-Fi 下延迟 `< 5ms` 立刻接管电脑：
+
+- **手机免装 App**：直接用 iPhone Safari 或安卓浏览器打开即用（支持「添加到主屏幕」全屏体验）。
+- **陀螺仪空中飞鼠（简易飞鼠）**：握着手机像激光笔一样转动手腕移动光标，支持「按住移动、松手即停」防手抖模式，也支持「常开锁定」。
+- **多指无线触控板**：单指滑动（带加速曲线）、轻点左键、双指轻点右键、双指上下滚轮、按住左键拖拽窗口。
+- **原生中英文无线键盘**：直接调用手机自带输入法打中文/英文/符号，附带 `Esc`、`Tab`、方向键、`F11`、复制/粘贴、刷新等常用快捷键。
+- **全面兼容 Win7 到 Win11、MacBook 与 Linux**：Windows 7/8/10/11（64位 & 32位）、MacBook Air/Pro（M 系列 & Intel）、Ubuntu / Debian / 树莓派 ARM64 全覆盖。
+- **安全与防坑设计**：自动过滤 Docker / VPN / 虚拟机网卡精准锁定物理局域网 IP；每次启动生成一次性随机配对码（Token）附在二维码中，防局域网误连；内存自动生成自签名 HTTPS 证书，零磁盘垃圾文件。
 
 ---
 
-## 支持平台
+## 与常见手机遥控软件对比
 
-| 可执行文件 | 适用系统 | 底层原生驱动 |
+| 特性 | **Phone AirMouse** | Unified Remote | KDE Connect | 蓝牙模拟键鼠 App | VNC 远程桌面 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **手机免装 App（扫码即用）** | **支持** | 不支持 | 不支持 | 不支持 | 不支持 |
+| **iPhone 陀螺仪空中飞鼠** | **支持** | 收费 | 不支持 | iOS 系统禁止 | 不支持 |
+| **电脑单文件绿色版（~5 MB）** | **支持** | 需安装 | 依赖重 | — | 较重 |
+| **兼容 Windows 7（64/32位）** | **原生支持** | 部分 | 不支持 | 蓝牙驱动易失败 | 部分 |
+| **原生中英文输入** | **支持** | 部分 | 支持 | 仅英文 | 支持 |
+| **开源协议** | **MIT 开源** | 闭源 | GPL | 闭源居多 | 混合 |
+
+---
+
+## 支持平台与下载
+
+直接前往 **[GitHub Releases](https://github.com/ruanhaodong/air-mouse/releases/latest)** 下载对应系统的单文件：
+
+| 可执行文件 | 适用电脑 | 底层原生驱动 |
 | :--- | :--- | :--- |
 | `phone-airmouse-win-amd64.exe` | **Windows 7 / 8 / 10 / 11（64 位）** | `user32.dll` `SendInput`（原生 Unicode 中文输入） |
-| `phone-airmouse-win-386.exe` | **Windows 7 / 8 / 10（32 位）** | `user32.dll` `SendInput` |
-| `phone-airmouse-mac-arm64` | **macOS（M1 / M2 / M3 / M4）** | `CoreGraphics`（自动将复制/粘贴/刷新映射为 `Cmd`） |
-| `phone-airmouse-mac-amd64` | **macOS（Intel）** | `CoreGraphics` |
+| `phone-airmouse-win-386.exe` | **Windows 7 / 8 / 10（32 位老机）** | `user32.dll` `SendInput` |
+| `phone-airmouse-mac-arm64` | **MacBook Air / Pro（M1–M4）** | `CoreGraphics`（复制/粘贴/刷新自动映射 `Cmd`） |
+| `phone-airmouse-mac-amd64` | **MacBook Air / Pro（Intel）** | `CoreGraphics` |
 | `phone-airmouse-linux-arm64` | **Linux ARM64（树莓派 / ARM 开发板）** | X11 `libXtst` |
 | `phone-airmouse-linux-amd64` | **Linux x64（Ubuntu / Debian）** | X11 `libXtst` |
 
 ---
 
-## 快速使用
+## 常见问题（FAQ）
 
-1. **在电脑上运行**：双击对应系统的可执行文件，程序会自动在浏览器打开二维码页（`http://127.0.0.1:3001/qr`）。
-2. **手机扫码连接**：确保手机与电脑处于同一 Wi-Fi / 局域网，用手机相机扫描屏幕上的二维码即可。
-3. **各平台首次使用说明**：
-   - **Windows**：若弹出 Windows 防火墙提示请点击允许；如需控制以管理员权限运行的窗口，请右键「以管理员身份运行」。
-   - **macOS**：首次运行会自动弹出「辅助功能」权限引导，请在 `系统设置 → 隐私与安全性 → 辅助功能` 中勾选允许。
-   - **iPhone 空中飞鼠**：iOS 规定仅 HTTPS 下允许访问陀螺仪。首次打开 `https://<IP>:3443` 提示“非私人连接”时，点「显示详细信息 → 访问此网站」即可开启飞鼠；若仅用触控板与键盘，可在二维码页切换到 **HTTP 模式** 免证书确认。
+### 1. iPhone 可以不装 App 当电脑鼠标或空中飞鼠吗？
+可以。本工具内置本地 HTTPS（`3443` 端口），手机扫码首次打开提示“非私人连接”时点 **「显示详细信息 → 访问此网站」**，再点右上角 **「空中飞鼠」** 授权陀螺仪即可。如果只需要触控板和键盘，在二维码页切到 **HTTP 模式** 可跳过证书提示。
 
----
+### 2. 为什么 Windows 7 也能直接运行？
+使用 Go 1.20 纯标准库 + 原生 `user32.dll` 编译，不依赖 Node.js、Python、.NET 或 Win10+ 新增系统 DLL，拷到 Win7 双击即可运行。
 
-## 启动参数
+### 3. MacBook 打开后光标不动怎么办？
+macOS 要求在 **「系统设置 → 隐私与安全性 → 辅助功能」** 中勾选允许本程序控制电脑（首次启动会自动弹窗引导）。
 
-```bash
-./phone-airmouse -port 3001 -https-port 3443 -no-open -no-token
-```
-
-- `-port`：HTTP 端口（默认 `3001`）
-- `-https-port`：HTTPS 端口（默认 `3443`，用于 iOS 陀螺仪空中飞鼠）
-- `-no-open`：启动时不自动打开本机浏览器
-- `-no-token`：关闭一次性配对码校验
+### 4. Windows 上无法点击管理员权限窗口怎么办？
+这是 Windows 的 UIPI 安全隔离机制，右键可执行文件选择 **「以管理员身份运行」** 即可。
 
 ---
 
 ## 从源码编译
 
-项目**零第三方 Go 依赖**，仅依赖 Go 标准库：
+零第三方 Go 依赖，仅使用 Go 标准库：
 
 ```bash
-# 如需兼容 Windows 7，请使用 Go 1.20.x 编译
+git clone https://github.com/ruanhaodong/air-mouse.git
+cd air-mouse
 chmod +x build.sh
 ./build.sh
 ```
 
-编译产物会输出到 `dist/` 目录。
-
----
-
 ## 开源协议
 
-本项目基于 [MIT License](./LICENSE) 开源。
+基于 [MIT License](./LICENSE) 开源。
