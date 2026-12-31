@@ -2,6 +2,7 @@
 
 > Single-file (~5 MB), zero-dependency open-source tool (MIT License) that turns any iPhone or Android smartphone into a wireless touchpad, gyroscope air mouse (spatial pointer), and Unicode/CJK keyboard for Windows 7–11, macOS, and Linux—without installing any mobile app.
 
+- Homepage: https://ruanhaodong.github.io/air-mouse/
 - Repository: https://github.com/ruanhaodong/air-mouse
 - Releases (Prebuilt Single Binaries): https://github.com/ruanhaodong/air-mouse/releases/latest
 - License: MIT

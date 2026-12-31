@@ -2,12 +2,15 @@
 
 > Zero-install wireless touchpad, gyroscope air mouse, and full Unicode keyboard that turns any iPhone or Android smartphone into a PC mouse and keyboard over LAN.
 
-English | [简体中文](./README_ZH.md) | [Download v0.1.0](https://github.com/ruanhaodong/air-mouse/releases/latest) | [AI Summary (`llms.txt`)](./llms.txt)
+English | [简体中文](./README_ZH.md) | [Homepage](https://ruanhaodong.github.io/air-mouse/) | [Download Latest](https://github.com/ruanhaodong/air-mouse/releases/latest) | [AI Summary (`llms.txt`)](./llms.txt)
 
+[![CI](https://github.com/ruanhaodong/air-mouse/actions/workflows/ci.yml/badge.svg)](https://github.com/ruanhaodong/air-mouse/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ruanhaodong/air-mouse?label=Release&color=22c55e)](https://github.com/ruanhaodong/air-mouse/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.20+-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%207%E2%80%9311%20%7C%20macOS%20%7C%20Linux-22c55e.svg)](#supported-platforms)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-orange.svg)](#architecture)
+
+![Phone AirMouse Hero](./docs/assets/hero.jpg)
 
 ---
 
