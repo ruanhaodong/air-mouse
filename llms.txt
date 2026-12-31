@@ -12,7 +12,7 @@
 - Mobile browser web app (no iOS/Android app installation required; works via LAN QR code)
 - Gyroscope Air Mouse (tilt/pan phone wrist to move cursor; hold-to-move anti-tremor mode + lock-on mode; auto in-memory self-signed HTTPS on port 3443 for iOS DeviceMotionEvent)
 - Multi-touch trackpad (single-finger cursor with acceleration, tap left-click, two-finger right-click, two-finger scroll, drag-and-drop)
-- Native Unicode & Chinese/CJK keyboard input plus shortcut keys (Esc, Tab, Arrows, F11, Copy/Paste, Refresh)
+- Built-in voice-to-text dictation (Chinese/English via Web Speech API) + ergonomic minimal keyboard (oversized Enter, auto-repeat Backspace & inverted-T D-Pad) + native Unicode/CJK input
 - Instant LAN photo & file drop from phone camera/gallery directly to PC `Desktop/AirMouse-Inbox/` (optional auto-open)
 - Native two-way clipboard sync between phone and Windows 7–11 / macOS / Linux (with one-tap sync & paste)
 - Automatic physical LAN IP detection (filters VPN, Docker, VM, bridge interfaces) and one-time random URL pairing token
